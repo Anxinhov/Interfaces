@@ -109,3 +109,23 @@ code {
   padding: 4px 8px;
   background: var(--code-bg);
 }
+.square {
+  background: #fff;
+  border: 1px solid #999;
+  font-size: 34px;
+  font-weight: bold;
+  line-height: 34px;
+  height: 80px;
+  width: 80px;
+  color: black;
+}
+.square-winner {
+  background: #13ff46;
+  border: 1px solid #999;
+  font-size: 34px;
+  font-weight: bold;
+  line-height: 34px;
+  height: 80px;
+  width: 80px;
+  color: black;
+}
