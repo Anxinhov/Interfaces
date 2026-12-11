@@ -1,24 +1,60 @@
-// Versión estática: solo JSX, map y key (contenido de la unidad)
-//
-
 import { useState } from "react";
 
-
-function Cadrado({valor, onCadradoClick, index, ganador}) {
+function Cadrado({valor, onCadradoClick, esGanador}) {
+  
   return (<>
-  {ganador && <button
+  {esGanador && <button
       className="square-winner"
       onClick={onCadradoClick}>
         {valor}
     </button>}
-    {!ganador && <button
+    {!esGanador && <button
       className="square"
       onClick={onCadradoClick}>
         {valor}
     </button>}
-  
+
   </>
   )
+}
+export default function xogo(){
+const [historial, setHistorial] = useState([Array(9).fill(null)])
+const [movementoActual, setMovementoActual] = useState(0)
+const cadradosActuais = historial[movementoActual]
+const xTurno =(movementoActual % 2 === 0)
+const [ascendente, setAscendente] = useState(true)
+const [posicion, setPosicion] = useState("0,0")
+const [lineaGanadora, setLineaGanadora] = useState([,,])
+
+function modificarPosicion(index){
+  switch (index){
+    case 0:
+      setPosicion("1,1")
+      break
+    case 1:
+      setPosicion("1,2")
+      break
+    case 2:
+      setPosicion("1,3")
+      break
+    case 3:
+      setPosicion("2,1")
+      break
+    case 4:
+      setPosicion("2,2")
+      break
+    case 5:
+      setPosicion("2,3")
+      break
+    case 6:
+      setPosicion("3,1")
+      break
+    case 7:
+      setPosicion("3,2")
+      break
+    case 8:
+      setPosicion("3,3")
+  }
 }
 
 function calcularGanador(cadrados) {
@@ -32,100 +68,60 @@ function calcularGanador(cadrados) {
     [0,4,8],
     [2,4,6]
   ]
-  let ganador = ["","",""];
+  let ganador = [];
   for (let i = 0; i <ganadoras.length; i++){
     const [a,b,c] = ganadoras[i]
+    
     if (cadrados[a] && cadrados[a] == cadrados[b] && cadrados[a] == cadrados[c]){
-      return { 
-        ganador: cadrados[a], linea: [a, b, c] 
-      }
+      ganador=cadrados[a]
+      setLineaGanadora(""+ganadoras[i])
     }
   }
-  return null
+  return ganador
 }
 
-export default function xogo(){
-const [historial, setHistorial] = useState([
-    { cadrados: Array(9).fill(null), posicion: null },
-  ])
-const [movementoActual, setMovementoActual] = useState(0)
-const cadradosActuais = historial[movementoActual].cadrados
-const xTurno =(movementoActual % 2 === 0)
-const [ascendente, setAscendente] = useState(true)
-
-
-function handleXogo(novosCadrados, posicion){
-  const novoHistorial = [...historial.slice(0,movementoActual +1),{cadrados: novosCadrados,posicion: posicion}]
+function handleXogo(novosCadrados){
+  const novoHistorial = [...historial.slice(0,movementoActual +1),novosCadrados]
   setHistorial (novoHistorial)
   setMovementoActual (novoHistorial.length - 1);
   
 }
-
 function ClickMovemento(index){
   novosCadrados
 }
-
 function saltarA(movemento) {
   setMovementoActual(movemento)
+  modificarPosicion(movemento)
 }
-
-const coordenadas = [
-  "(1, 1)", "(2, 1)", "(3, 1)",
-  "(1, 2)", "(2, 2)", "(3, 2)",
-  "(1, 3)", "(2, 3)", "(3, 3)"
-]
-
 const movementos = historial.map(
-  (paso, index) => {
-  let localizacion = ""
-  if (paso.posicion !== null) {
-    localizacion = " " + coordenadas[paso.posicion]
-  }
-
-  let textoBoton = "Ir al movimiento " + index + localizacion
-  if (index === 0) {
-    textoBoton = "Ir al inicio del juego"
-  }
-
-  return (
-    <li key={index}>
-      {index === movementoActual ? (
-        <div>Estás en el movimiento {index + localizacion}</div>
-      ) : (
-        <button onClick={() => saltarA(index)}>{textoBoton}</button>
-      )}
-    </li>
-  )
-})
+  (movimiento, index) =><li key={index}>{index == movementoActual && <p>Estas en el turno #{movementoActual} ({posicion})</p>}{index != movementoActual && <button onClick={()=>saltarA(index)}>{index == 0 && "Ir al inicio del juego"}{index != 0 && "Ir al movimiento #"+index}</button>}</li>
+)
   return<>
     <div className="game">
     <div className="game-info">
       <ol>
-        {ascendente && movementos}{!ascendente && movementos.reverse()} 
+        {ascendente && movementos}{!ascendente && movementos.reverse()}
       </ol>
       <button onClick={() => setAscendente(!ascendente)}>Cambiar orden</button>
     </div>
     <div className="game-board">
-      <Taboleiro xTurno={xTurno} cadrados={cadradosActuais} onXogar={handleXogo}/>
+      <Taboleiro xTurno={xTurno} cadrados={cadradosActuais} onXogar={handleXogo} modificarPosicion={modificarPosicion} calcularGanador={calcularGanador} lineaGanadora={lineaGanadora}/>
     </div>
     </div>
   </>
 }
-export function Taboleiro({xTurno, cadrados, onXogar,}) {
-  
-  let estado;
-  const resultado = calcularGanador(cadrados)
-  const ganador = resultado ? resultado.ganador : null
-  const linea = resultado ? resultado.linea : []
 
-  
-  if (ganador){
-    estado = "Ganador: " + cadrados[linea[0]];
+export function Taboleiro({xTurno, cadrados, onXogar, modificarPosicion, calcularGanador, lineaGanadora}) {
+
+  let estado;
+  const ganador = calcularGanador(cadrados);  
+
+  if (ganador == "X" || ganador == "O"){
+    estado = "Ganador: " + ganador;
   }else{
     estado = "Siguiente xogador: " + (xTurno? "X" : "O");
   }
-
-  function handleClick(i, ganador){
+  function handleClick(i){
     const novosCadrados = cadrados.slice();
     
     if (xTurno){
@@ -133,17 +129,15 @@ export function Taboleiro({xTurno, cadrados, onXogar,}) {
     }else{
     novosCadrados[i] = "O";
     }
-    onXogar(novosCadrados, i)
-    
+    onXogar(novosCadrados)
+    modificarPosicion(i)
   }
   return (
   <>
-    
+
     <div>{estado}</div>
     <div>
-    {cadrados.map((cadrado,index) => {
-      return <span key={index}><Cadrado valor={cadrados[index]} onCadradoClick={() => handleClick(index, ganador)} index={index} ganador={linea.includes(index)}/>{(index+1) % 3 === 0 &&<div></div>}</span>
-      })}
+    {cadrados.map((cadrado,index) =><span key={index}><Cadrado valor={cadrados[index]} onCadradoClick={() => handleClick(index)} esGanador={lineaGanadora.includes(index)}/>{(index+1) % 3 === 0 && <div></div>}</span>)}
     </div>     
   </>);
 
