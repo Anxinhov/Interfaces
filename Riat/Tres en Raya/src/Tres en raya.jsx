@@ -23,37 +23,29 @@ const [movementoActual, setMovementoActual] = useState(0)
 const cadradosActuais = historial[movementoActual]
 const xTurno =(movementoActual % 2 === 0)
 const [ascendente, setAscendente] = useState(true)
-const [posicion, setPosicion] = useState("0,0")
+const [fila, setfila] = useState("0")
+const [columna, setColumna] = useState("0")
 const [lineaGanadora, setLineaGanadora] = useState([,,])
+const [historialPosicion, setHistorialPosicion] = useState([Array(9).fill(null)])
 
 function modificarPosicion(index){
-  switch (index){
-    case 0:
-      setPosicion("1,1")
-      break
-    case 1:
-      setPosicion("1,2")
-      break
-    case 2:
-      setPosicion("1,3")
-      break
-    case 3:
-      setPosicion("2,1")
-      break
-    case 4:
-      setPosicion("2,2")
-      break
-    case 5:
-      setPosicion("2,3")
-      break
-    case 6:
-      setPosicion("3,1")
-      break
-    case 7:
-      setPosicion("3,2")
-      break
-    case 8:
-      setPosicion("3,3")
+  if(index % 3 == 0){
+    setColumna("1")
+  }else if(index % 3 == 1){
+    setColumna("2")
+  }else if(index % 3 == 2){
+    setColumna("3")
+  }else{
+    setColumna("0")
+  }
+  if(index/3 < 1 && index/3 >=0){
+    setfila("1")
+  }else if(index/3 <2 && index/3 >=1){
+    setfila("2")
+  }else if(index/3 <3 && index/3 >=2){
+    setfila("3")
+  }else{
+    setfila("0")
   }
 }
 
@@ -79,22 +71,35 @@ function calcularGanador(cadrados) {
   }
   return ganador
 }
+function listaPosiciones(index){
+  if(index< historialPosicion.length-1){
+    return historialPosicion[index+1]
+  }else{
+    return fila+","+columna
+  }
+}
 
 function handleXogo(novosCadrados){
   const novoHistorial = [...historial.slice(0,movementoActual +1),novosCadrados]
+  const novaPosicion = [...historialPosicion, fila+","+columna]
   setHistorial (novoHistorial)
   setMovementoActual (novoHistorial.length - 1);
-  
+  setHistorialPosicion(novaPosicion)
 }
 function ClickMovemento(index){
   novosCadrados
 }
 function saltarA(movemento) {
   setMovementoActual(movemento)
-  modificarPosicion(movemento)
+  if(movemento!=0){
+  modificarPosicion(movemento-1)
+  }else{
+    modificarPosicion(-1)
+  }
+  setLineaGanadora([,,])
 }
 const movementos = historial.map(
-  (movimiento, index) =><li key={index}>{index == movementoActual && <p>Estas en el turno #{movementoActual} ({posicion})</p>}{index != movementoActual && <button onClick={()=>saltarA(index)}>{index == 0 && "Ir al inicio del juego"}{index != 0 && "Ir al movimiento #"+index}</button>}</li>
+  (movimiento, index) =><li key={index}>{index == movementoActual && <p>Estas en el turno #{movementoActual} ({fila},{columna})</p>}{index != movementoActual && <button onClick={()=>saltarA(index)}>{index == 0 && "Ir al inicio del juego"}{index != 0 && "Ir al movimiento #"+index +"("+listaPosiciones(index)+")"}</button>}</li>
 )
   return<>
     <div className="game">
